@@ -21,6 +21,9 @@ Needs macOS 26 or later and Git.
 - **Branch:** the current branch against its base (`main`, `develop`…), since
   they split.
 - **Graph:** the commit graph of every branch, or of the current one.
+- **Pull Requests:** the repository's open pull requests on GitHub, with their
+  review and checks; click one to open it in your browser. Needs the
+  [GitHub CLI](https://cli.github.com), signed in.
 - **Diff card:** click a file to see its changes beside the panel; stage it or
   open it in your editor from there.
 - Follows the focused pane in [Rex](https://www.superlogical.com/rex), and
