@@ -1,0 +1,29 @@
+# Ledge
+
+A Git panel for macOS that lives on the edge of your screen. Collapsed, it is a
+small tab with the repository, the branch and how many files changed. Hover the
+edge or press **⌥⌘L** and it opens: follow what a coding agent is changing in
+the terminal, review each diff, commit and push, without opening an IDE.
+
+## Download
+
+**[Download the latest version](https://github.com/rubenrca/ledge-releases/releases/latest)**,
+open the DMG and drag Ledge to Applications. Ledge updates itself.
+
+Needs macOS 26 or later and Git.
+
+## What it does
+
+- **Source Control:** stage and unstage files, commit (or amend), push, pull
+  (fast-forward only) and fetch. Below the changes, the commits to push and to
+  pull.
+- **Files:** the repository's folders and files, with each file's Git status.
+- **Branch:** the current branch against its base (`main`, `develop`…), since
+  they split.
+- **Graph:** the commit graph of every branch, or of the current one.
+- **Diff card:** click a file to see its changes beside the panel; stage it or
+  open it in your editor from there.
+- Follows the focused pane in [Rex](https://www.superlogical.com/rex), and
+  fetches connected repositories in the background.
+
+This repository only holds Ledge's releases.
