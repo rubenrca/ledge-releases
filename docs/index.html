@@ -4,216 +4,375 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ledge: Git on the edge of your screen</title>
-<meta name="description" content="Ledge is a Git panel for macOS that lives on the edge of your screen. See what your coding agent is changing, review each diff, commit and push without leaving the terminal.">
+<meta name="description" content="Ledge is a Git panel for macOS that lives on the edge of your screen. See what your coding agent changed, review each diff, commit and push without leaving the terminal.">
 <meta property="og:title" content="Ledge: Git on the edge of your screen">
 <meta property="og:description" content="A Git panel for macOS that lives on the edge of your screen.">
 <meta property="og:image" content="https://rubenrca.github.io/ledge-releases/icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap">
 <style>
   :root {
-    --bg: #0b0b0c;
-    --surface: #111113;
-    --raised: #1c1c1e;
-    --text: #ededf0;
-    --secondary: #a1a1a8;
-    --hairline: rgba(255, 255, 255, 0.08);
-    --border: rgba(255, 255, 255, 0.14);
+    --paper: #f2f1ec;
+    --rule: #e2e0d9;
+    --margin: #efb9b0;
+    --ink: #18181a;
+    --ink-2: #4a4a50;
+    --select: #e8553d;
+    --green: #bfe8cf;
+    --yellow: #f6e08a;
+    --pink: #f4b8cf;
+    --blue: #c3cdf6;
     --orange: #ff9f0a;
-    --green: #30d158;
-    --blue: #409cff;
+    --pixel: "Silkscreen", ui-monospace, monospace;
+    --hand: "Caveat", "Bradley Hand", cursive;
+    --display: "Inter Tight", "Inter", -apple-system, sans-serif;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    color: var(--ink);
+    font: 16px/1.5 "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+    overflow-x: hidden;
   }
-  a { color: var(--text); }
-  a:hover { color: #fff; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  /* The notebook's margin line. */
+  body::before { content: ""; position: absolute; top: 0; bottom: 0; left: 88px; width: 1px; background: var(--margin); }
+  a { color: inherit; }
+  .wrap { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 32px; }
 
-  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; }
-  .brand img { width: 28px; height: 28px; }
-  header nav a { color: var(--secondary); text-decoration: none; font-size: 15px; }
-  header nav a:hover { color: var(--text); }
+  /* Nav */
+  nav.bar {
+    display: flex; align-items: stretch; margin-top: 32px; min-height: 52px;
+    background: #fff; border: 1px solid #dddbd4;
+    font: 400 13px/1 var(--pixel); letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  nav.bar .pin { display: flex; align-items: center; padding: 0 18px; border-right: 1px solid #ecebe6; }
+  nav.bar .pin span { width: 20px; height: 20px; border-radius: 50%; background: var(--pink); border: 1.5px solid var(--ink); }
+  nav.bar a { display: flex; align-items: center; gap: 8px; padding: 0 22px; text-decoration: none; }
+  nav.bar a:hover { background: #f7f6f2; }
+  nav.bar a.on { background: var(--yellow); }
+  nav.bar .spacer { flex: 1; }
+  nav.bar .dots { display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+  nav.bar .dots i { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; }
+  nav.bar .dots i::after { content: ""; width: 6px; height: 6px; background: var(--ink); }
+  nav.bar .dots i:nth-child(1) { background: var(--yellow); }
+  nav.bar .dots i:nth-child(2) { background: var(--pink); }
+  nav.bar .dots i:nth-child(2)::after { border-radius: 50%; }
+  nav.bar .dots i:nth-child(3) { background: #8fd6a8; }
+  nav.bar .dots i:nth-child(3)::after { transform: rotate(45deg); }
+  nav.bar a.get { margin: 8px 10px 8px 4px; border: 1.5px solid var(--ink); padding: 0 16px; }
 
-  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; align-items: center; padding: 72px 0 96px; }
-  .hero-icon { width: 112px; height: 112px; margin: 0 0 20px -8px; }
-  h1 { font-size: 56px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 20px; font-weight: 700; }
-  .lede { font-size: 20px; color: var(--secondary); margin: 0 0 32px; max-width: 34em; }
-  .lede strong { color: var(--text); font-weight: 500; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  /* Washi tape */
+  .tape {
+    position: absolute; display: inline-block; padding: 9px 20px;
+    font: 700 12px/1 var(--pixel); letter-spacing: 0.12em; text-transform: uppercase;
+    clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 100% 0, 96% 10%, 100% 22%, 97% 50%, 100% 78%, 96% 90%, 100% 100%, 8% 100%, 4% 92%, 0 100%, 3% 50%);
+    opacity: 0.95;
+  }
+  .tape.hand { font: 600 26px/1 var(--hand); letter-spacing: 0; text-transform: none; padding: 10px 24px; }
+  .green { background: var(--green); }
+  .yellow { background: var(--yellow); }
+  .pink { background: var(--pink); }
+  .blue { background: var(--blue); }
+  .hand-note { position: absolute; font: 500 28px/1 var(--hand); }
+  .arrow { position: absolute; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Hero */
+  .hero { position: relative; min-height: 1060px; padding-top: 110px; text-align: center; }
+  .stage { position: relative; width: min(620px, 100%); margin: 0 auto; padding-top: 70px; }
+  .selection { position: relative; display: inline-block; padding: 26px 34px; border: 2px solid var(--select); background: rgba(255, 255, 255, 0.55); }
+  .selection svg.word { display: block; width: min(500px, 70vw); height: auto; }
+  .selection b { position: absolute; width: 12px; height: 12px; background: #fff; border: 2px solid var(--select); }
+  .selection b:nth-of-type(1) { left: -7px; top: -7px; }
+  .selection b:nth-of-type(2) { left: calc(50% - 6px); top: -7px; }
+  .selection b:nth-of-type(3) { right: -7px; top: -7px; }
+  .selection b:nth-of-type(4) { left: -7px; top: calc(50% - 6px); }
+  .selection b:nth-of-type(5) { right: -7px; top: calc(50% - 6px); }
+  .selection b:nth-of-type(6) { left: -7px; bottom: -7px; }
+  .selection b:nth-of-type(7) { left: calc(50% - 6px); bottom: -7px; }
+  .selection b:nth-of-type(8) { right: -7px; bottom: -7px; }
+  .size { display: inline-block; margin-top: 16px; padding: 6px 12px; background: var(--select); color: #fff; font: 700 12px/1 var(--pixel); letter-spacing: 0.14em; }
+  .status { margin: 28px 0 0; font: 400 13px/1 var(--pixel); letter-spacing: 0.14em; text-transform: uppercase; }
+  .status::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #34c759; margin-right: 12px; vertical-align: 1px; }
+  h1 { font: 600 56px/1.05 var(--display); letter-spacing: -0.04em; margin: 26px auto 0; max-width: 600px; }
+  h1 .glyph { display: inline-block; width: 0.62em; height: 0.62em; vertical-align: 0.04em; margin: 0 0.06em; }
+  .cta-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 26px; margin-top: 40px; }
   .download {
-    display: inline-flex; align-items: center; gap: 10px;
-    min-height: 48px; padding: 0 24px; border-radius: 999px;
-    background: var(--orange); color: #111113; font-weight: 600; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 14px; padding: 10px 24px 10px 10px;
+    background: var(--ink); color: #fff; text-decoration: none;
+    font: 700 13px/1 var(--pixel); letter-spacing: 0.16em; text-transform: uppercase;
+    box-shadow: 5px 5px 0 #c9c7bf;
   }
-  .download:hover { color: #111113; background: #ffb340; }
-  .download svg { width: 18px; height: 18px; }
-  .meta { color: var(--secondary); font-size: 14px; margin: 16px 0 0; }
+  .download:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 #c9c7bf; color: #fff; }
+  .download .key { display: grid; place-items: center; width: 30px; height: 30px; background: var(--orange); }
+  .download .key svg { width: 16px; height: 16px; }
+  .notes-link { font: 600 26px/1 var(--hand); text-decoration: none; }
+  .notes-link:hover { text-decoration: underline; }
+  .meta { margin: 22px 0 0; font: 400 11px/1.6 var(--pixel); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
 
-  /* The tab on the screen's right edge, drawn after the app's own. */
-  .screen {
-    position: relative; aspect-ratio: 4 / 3.4; border-radius: 22px; overflow: hidden;
-    background: #161618; border: 1px solid var(--hairline);
-  }
-  .term { position: absolute; inset: 28px 96px 28px 28px; font: 13px/1.9 ui-monospace, "SF Mono", Menlo, monospace; color: #6e6e76; }
-  .term b { color: var(--text); font-weight: 500; }
-  .term .ok { color: var(--green); }
-  .term .mod { color: var(--orange); }
+  /* Notes with numbers */
+  .stats { display: flex; justify-content: center; gap: 24px; margin-top: 76px; flex-wrap: wrap; }
+  .stat { position: relative; width: 190px; padding: 20px 22px 18px; text-align: left; clip-path: polygon(0 3%, 97% 0, 100% 50%, 98% 100%, 2% 97%, 1% 50%); }
+  .stat strong { display: block; font: 700 40px/1 var(--display); letter-spacing: -0.03em; }
+  .stat span { display: block; margin-top: 6px; font-size: 16px; line-height: 1.25; }
+  .stat small { display: block; margin-top: 10px; font: 400 10px/1 var(--pixel); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+  .stat:nth-child(1) { transform: rotate(-2deg); }
+  .stat:nth-child(2) { transform: rotate(1.5deg) translateY(18px); }
+  .stat:nth-child(3) { transform: rotate(-1deg); }
+
+  /* Polaroids */
+  .polaroid { position: absolute; width: 270px; padding: 14px 14px 0; background: #fbfaf7; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 30px rgba(0, 0, 0, 0.12); }
+  .polaroid .shot { position: relative; height: 230px; overflow: hidden; }
+  .polaroid figcaption { font: 600 24px/1 var(--hand); padding: 14px 0 18px; text-align: center; }
+  .polaroid .tape { top: -16px; left: 50%; width: 110px; height: 30px; margin-left: -55px; padding: 0; }
+  .p-tab { left: 0; top: 440px; transform: rotate(-4deg); }
+  .p-menu { right: 0; top: 130px; transform: rotate(3.5deg); }
+  .p-panel { right: 0; top: 620px; transform: rotate(-3deg); }
+
+  /* The tab on a screen edge, drawn after the app's own. */
+  .desk { background: #1b1b1e; height: 100%; font: 11px/1.9 ui-monospace, "SF Mono", Menlo, monospace; color: #77777f; padding: 18px 70px 18px 18px; text-align: left; }
+  .desk b { color: #ededf0; font-weight: 500; }
+  .desk .m { color: var(--orange); }
+  .desk .a { color: #30d158; }
   .tab {
-    position: absolute; right: 0; top: 18%;
-    width: 38px; padding: 13px 0; border-radius: 15px 0 0 15px;
-    background: var(--surface); border: 0.5px solid var(--border); border-right: 0;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
-    font-size: 12.5px;
+    position: absolute; right: 0; top: 34px; width: 34px; padding: 12px 0;
+    border-radius: 14px 0 0 14px; background: #111113; border: 0.5px solid rgba(255, 255, 255, 0.16); border-right: 0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); color: #ededf0;
+    display: flex; flex-direction: column; align-items: center; gap: 9px; font-size: 11.5px;
   }
-  .tab .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
-  .tab .count { font-weight: 600; font-size: 13px; margin-top: -5px; font-variant-numeric: tabular-nums; }
-  .tab .rule { width: 16px; height: 1px; background: rgba(255, 255, 255, 0.18); }
-  .tab .ahead { font: 11.5px ui-monospace, "SF Mono", Menlo, monospace; color: var(--secondary); }
+  .tab .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+  .tab .count { font-weight: 600; margin-top: -4px; }
+  .tab .rule { width: 14px; height: 1px; background: rgba(255, 255, 255, 0.18); }
+  .tab .ahead { font: 10.5px ui-monospace, Menlo, monospace; color: #a1a1a8; }
   .tab .label { writing-mode: vertical-rl; white-space: nowrap; }
-  .tab .label span { color: var(--secondary); }
+  .tab .label span { color: #a1a1a8; }
 
-  section h2 { font-size: 32px; letter-spacing: -0.02em; margin: 0 0 8px; }
-  section .sub { color: var(--secondary); margin: 0 0 36px; }
-  .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .feature { background: var(--surface); border: 1px solid var(--hairline); border-radius: 18px; padding: 24px; }
-  .feature h3 { font-size: 17px; margin: 0 0 6px; }
-  .feature p { margin: 0; color: var(--secondary); font-size: 15px; }
+  /* The menu bar and the L's menu. */
+  .sky { height: 100%; background: linear-gradient(#cfd6e6, #e9e4dc); text-align: left; }
+  .menubar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; height: 26px; padding: 0 12px; background: rgba(255, 255, 255, 0.55); font-size: 12px; font-weight: 500; }
+  .menubar svg { width: 18px; height: 18px; }
+  .menubar .l { background: rgba(0, 0, 0, 0.1); border-radius: 5px; padding: 1px 3px; display: grid; }
+  .menu { margin: 4px 0 0 auto; width: 196px; margin-right: 46px; padding: 5px; border-radius: 10px; background: rgba(246, 246, 246, 0.94); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); font-size: 12.5px; }
+  .menu div { display: flex; justify-content: space-between; padding: 4px 9px; border-radius: 5px; }
+  .menu div.hl { background: #2f7cf6; color: #fff; }
+  .menu div span { opacity: 0.55; }
+  .menu hr { border: 0; border-top: 1px solid rgba(0, 0, 0, 0.1); margin: 4px 6px; }
 
-  .quiet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 96px 0; }
-  .quiet div { border-top: 1px solid var(--border); padding-top: 18px; }
-  .quiet h3 { margin: 0 0 6px; font-size: 17px; }
-  .quiet p { margin: 0; color: var(--secondary); font-size: 15px; }
-  kbd { font: 14px -apple-system, BlinkMacSystemFont, sans-serif; background: var(--raised); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; color: var(--text); }
+  /* The panel. */
+  .panel { height: 100%; background: #111113; color: #ededf0; padding: 14px; text-align: left; font-size: 12px; }
+  .panel .head { font-weight: 600; }
+  .panel .head span { color: #a1a1a8; font-weight: 400; }
+  .panel .msg { margin-top: 10px; padding: 7px 9px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); color: #ededf0; }
+  .panel .btn { margin-top: 8px; padding: 6px 0; border-radius: 7px; background: #0071e3; text-align: center; font-weight: 600; }
+  .panel .sec { margin-top: 12px; font-size: 10px; font-weight: 600; color: #8e8e93; text-transform: uppercase; letter-spacing: 0.04em; }
+  .panel .row { display: flex; justify-content: space-between; margin-top: 6px; }
+  .panel .row i { font-style: normal; font-weight: 600; }
 
-  .closing { text-align: center; padding: 24px 0 96px; }
-  .closing img { width: 72px; height: 72px; }
-  .closing h2 { margin: 12px 0 24px; }
+  /* Sticker */
+  .sticker { position: absolute; left: 96px; top: 820px; width: 124px; height: 124px; transform: rotate(-10deg); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.16)); }
+  .sticker svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sticker span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 22px/1 var(--pixel); }
 
-  footer { border-top: 1px solid var(--hairline); color: var(--secondary); font-size: 14px; }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 24px; padding-bottom: 40px; }
-  footer a { color: var(--secondary); }
+  /* Features */
+  section.features { padding: 40px 0 110px; }
+  section.features .lead { text-align: center; }
+  section.features .lead .hand-note { position: static; display: block; margin-bottom: 4px; }
+  h2 { font: 600 42px/1.1 var(--display); letter-spacing: -0.035em; margin: 0 auto 56px; max-width: 17em; text-align: center; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 36px; }
+  .card { position: relative; background: #fff; padding: 30px 26px 26px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 10px 24px rgba(0, 0, 0, 0.07); }
+  .card .tape { top: -14px; left: 50%; width: 96px; height: 26px; margin-left: -48px; padding: 0; }
+  .card h3 { margin: 0 0 10px; font: 700 15px/1.2 var(--pixel); letter-spacing: 0.08em; text-transform: uppercase; }
+  .card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .card:nth-child(1) { transform: rotate(-1deg); }
+  .card:nth-child(2) { transform: rotate(0.8deg); }
+  .card:nth-child(3) { transform: rotate(-0.5deg); }
+  .card:nth-child(4) { transform: rotate(0.6deg); }
+  .card:nth-child(5) { transform: rotate(-0.9deg); }
+  .card:nth-child(6) { transform: rotate(0.7deg); }
 
-  @media (max-width: 860px) {
-    .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 40px 0 64px; }
-    h1 { font-size: 42px; }
-    .features, .quiet { grid-template-columns: minmax(0, 1fr); }
-    .quiet { padding: 64px 0; }
+  .closing { text-align: center; padding: 0 0 120px; }
+  .closing img { width: 96px; height: 96px; }
+  .closing .hand-note { position: static; display: block; margin: 10px 0 26px; font-size: 40px; }
+
+  footer { border-top: 1px dashed #cfcdc5; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 22px; padding-bottom: 40px; font: 400 11px/1.6 var(--pixel); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+
+  /* Narrower screens: the photos and the sticker leave the margins and line up. */
+  @media (max-width: 1239px) {
+    .hero { min-height: 0; padding-top: 72px; }
+    .polaroid { position: relative; left: auto; right: auto; top: auto; }
+    .shots { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 32px; margin-top: 90px; }
+    .sticker, .hide-narrow { display: none; }
+  }
+  @media (max-width: 760px) {
+    body::before { display: none; }
+    .wrap { padding: 0 18px; }
+    nav.bar .item, nav.bar .dots { display: none; }
+    .stage .tape, .stage .hand-note, .stage .arrow { display: none; }
+    .stage { padding-top: 0; }
+    h1 { font-size: 40px; }
+    h2 { font-size: 32px; }
+    .cards { grid-template-columns: minmax(0, 1fr); }
+    .stat:nth-child(2) { transform: rotate(1.5deg); }
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <a class="brand" href="./"><img src="favicon.png" alt="">Ledge</a>
-    <nav><a href="https://github.com/rubenrca/ledge-releases/releases">Releases</a></nav>
-  </div>
-</header>
+<div class="wrap">
+  <nav class="bar" aria-label="Main">
+    <div class="pin" aria-hidden="true"><span></span></div>
+    <a class="on" href="./">★ Ledge</a>
+    <a class="item" href="#features">◆ Features</a>
+    <a class="item" href="https://github.com/rubenrca/ledge-releases/releases">■ Releases</a>
+    <div class="spacer"></div>
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <a class="get" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">↓ Download</a>
+  </nav>
 
-<main>
-  <div class="wrap hero">
-    <div>
-      <img class="hero-icon" src="icon.png" alt="The Ledge app icon: a white L with an orange dot">
-      <h1>Git on the edge of your screen.</h1>
-      <p class="lede">Ledge is a small tab on the edge of your Mac's screen. Hover it and a Git panel opens: <strong>see what your coding agent is changing, review each diff, commit and push</strong>, without leaving the terminal or opening an IDE.</p>
-      <div class="actions">
-        <a class="download" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
-          Download for Mac
-        </a>
-        <a href="https://github.com/rubenrca/ledge-releases/releases">Release notes</a>
+  <header class="hero">
+    <div class="stage">
+      <span class="tape green" style="left: 8px; top: 0; transform: rotate(-3deg)">Lives on the edge</span>
+      <span class="tape yellow" style="right: 0; top: 4px; transform: rotate(2.5deg)">Never steals focus</span>
+      <svg class="arrow" style="left: 70px; top: 36px" width="60" height="44" viewBox="0 0 60 44" aria-hidden="true"><path d="M4 8c18-4 36 4 46 26M50 34l-2-11M50 34l-11-3"/></svg>
+      <svg class="arrow" style="right: 70px; top: 40px" width="60" height="44" viewBox="0 0 60 44" aria-hidden="true"><path d="M56 6C38 4 22 12 12 34M12 34l1-11M12 34l10-4"/></svg>
+      <p class="hand-note" style="left: 0; right: 0; top: 46px; margin: 0">a git panel called</p>
+
+      <div class="selection">
+        <svg class="word" viewBox="0 0 34 8" shape-rendering="crispEdges" role="img" aria-label="Ledge">
+          <g fill="#18181a">
+            <rect x="0" y="0" width="2" height="8"/><rect x="2" y="6" width="4" height="2"/>
+            <rect x="7" y="0" width="2" height="8"/><rect x="9" y="0" width="4" height="2"/><rect x="9" y="3" width="3" height="2"/><rect x="9" y="6" width="4" height="2"/>
+            <rect x="14" y="0" width="2" height="8"/><rect x="16" y="0" width="2" height="2"/><rect x="16" y="6" width="2" height="2"/><rect x="18" y="1" width="2" height="6"/>
+            <rect x="22" y="0" width="5" height="2"/><rect x="21" y="1" width="2" height="6"/><rect x="22" y="6" width="5" height="2"/><rect x="24" y="3" width="3" height="2"/><rect x="25" y="3" width="2" height="4"/>
+            <rect x="28" y="0" width="2" height="8"/><rect x="30" y="0" width="4" height="2"/><rect x="30" y="3" width="3" height="2"/><rect x="30" y="6" width="4" height="2"/>
+          </g>
+        </svg>
+        <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
       </div>
-      <p class="meta">macOS 26 or later · Needs Git · Signed and notarized · Updates itself</p>
+      <div><span class="size" title="The panel's size, in points">344 × 640</span></div>
     </div>
 
-    <div class="screen" role="img" aria-label="A terminal with Ledge's tab on the right edge of the screen, showing 3 changed files and one commit to push on the main branch of the ledge repository">
-      <div class="term" aria-hidden="true">
-        <div><b>~/Dev/ledge</b> on main</div>
-        <div>› agent is editing files…</div>
-        <div class="mod">  M Sources/Panel.swift</div>
-        <div class="mod">  M Sources/Tab.swift</div>
-        <div class="ok">  A Sources/MenuBar.swift</div>
-        <div>› running tests</div>
-        <div class="ok">  ✓ 48 passed</div>
-      </div>
-      <div class="tab" aria-hidden="true">
-        <div class="dot"></div>
-        <div class="count">3</div>
-        <div class="rule"></div>
-        <div class="ahead">↑1</div>
-        <div class="label"><strong>ledge</strong><span> · main</span></div>
-      </div>
-    </div>
-  </div>
+    <p class="status">Made for coding agents in the terminal</p>
+    <h1>See what your agent changed
+      <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#bfe8cf" stroke="#18181a" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#ff9f0a" stroke="#18181a" stroke-width="2"/></svg>
+      without leaving the terminal.
+      <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#f4b8cf"/><rect x="10.5" y="10.5" width="3" height="3" fill="#18181a"/></svg>
+    </h1>
 
-  <section class="wrap" aria-labelledby="features">
-    <h2 id="features">Everything a sidebar gave you, on the edge.</h2>
-    <p class="sub">The views you miss from an IDE while an agent works in the terminal.</p>
-    <div class="features">
-      <div class="feature">
-        <h3>Source Control</h3>
-        <p>Stage and unstage files, commit or amend, push, pull and fetch. The commits to push and to pull sit below your changes.</p>
-      </div>
-      <div class="feature">
-        <h3>Diff card</h3>
-        <p>Click a file to see its diff beside the panel. Stage it or open it in your editor, then move on to the next one.</p>
-      </div>
-      <div class="feature">
-        <h3>Branch and Graph</h3>
-        <p>Your branch against its base since they split, and the commit graph of every branch, or of the current one.</p>
-      </div>
-      <div class="feature">
-        <h3>Files</h3>
-        <p>The repository's folders and files, as in your editor, each with its Git status. Ignored files are dimmed.</p>
-      </div>
-      <div class="feature">
-        <h3>Pull Requests</h3>
-        <p>The open pull requests on GitHub, with their review and checks. Click one to open it. Uses the <a href="https://cli.github.com">GitHub CLI</a>.</p>
-      </div>
-      <div class="feature">
-        <h3>Follows your terminal</h3>
-        <p>In <a href="https://www.superlogical.com/rex">Rex</a>, the panel shows the repository of the pane you are working in, and switches with you.</p>
-      </div>
+    <div class="cta-row">
+      <a class="download" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">
+        <span class="key"><svg viewBox="0 0 16 16" fill="none" stroke="#18181a" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></span>
+        Download for Mac
+      </a>
+      <a class="notes-link" href="https://github.com/rubenrca/ledge-releases/releases">what's new →</a>
+    </div>
+    <p class="meta">macOS 26 or later · needs Git · signed and notarized · updates itself</p>
+
+    <div class="stats" aria-label="Measured on a Mac with Apple Silicon">
+      <div class="stat blue"><strong>0%</strong><span>CPU while it waits on the edge</span><small>Measured over 60 s</small></div>
+      <div class="stat yellow"><strong>49 ms</strong><span>from a saved file to the tab</span><small>Median</small></div>
+      <div class="stat green"><strong>21 MB</strong><span>of memory, panel and all</span><small>Footprint</small></div>
+    </div>
+
+    <div class="shots">
+      <figure class="polaroid p-tab">
+        <span class="tape blue" aria-hidden="true"></span>
+        <div class="shot desk" role="img" aria-label="Ledge's tab on the right edge of the screen, beside a terminal, showing 3 changed files and one commit to push">
+          <div aria-hidden="true">
+            <div><b>~/Dev/ledge</b></div>
+            <div>› agent at work…</div>
+            <div class="m">  M Panel.swift</div>
+            <div class="m">  M Tab.swift</div>
+            <div class="a">  A MenuBar.swift</div>
+            <div>› tests</div>
+            <div class="a">  ✓ passed</div>
+          </div>
+          <div class="tab" aria-hidden="true">
+            <div class="dot"></div><div class="count">3</div><div class="rule"></div><div class="ahead">↑1</div>
+            <div class="label"><strong>ledge</strong><span> · main</span></div>
+          </div>
+        </div>
+        <figcaption>the tab, on the edge</figcaption>
+      </figure>
+
+      <figure class="polaroid p-menu">
+        <span class="tape yellow" aria-hidden="true"></span>
+        <div class="shot sky" role="img" aria-label="Ledge's L in the menu bar, with its menu open: Show Panel, Hide Tab, Check for Updates and Quit Ledge">
+          <div class="menubar" aria-hidden="true">
+            <span class="l"><svg viewBox="0 0 18 18"><path d="M4.95 2.25h1.9q.7 0 .7.7v8.8q0 .5.5.5h5.5q.7 0 .7.7v1.6q0 .7-.7.7H5.65q-1.4 0-1.4-1.4V2.95q0-.7.7-.7z" fill="#18181a"/><circle cx="12.35" cy="4.15" r="1.9" fill="#18181a"/></svg></span>
+            <span>⌁</span><span>Thu 10:33</span>
+          </div>
+          <div class="menu" aria-hidden="true">
+            <div>Show Panel <span>⌥⌘L</span></div>
+            <div class="hl">Hide Tab</div>
+            <hr>
+            <div>Check for Updates…</div>
+            <div>Quit Ledge <span>⌘Q</span></div>
+          </div>
+        </div>
+        <figcaption>up in the menu bar</figcaption>
+      </figure>
+
+      <figure class="polaroid p-panel">
+        <span class="tape pink" aria-hidden="true"></span>
+        <div class="shot panel" role="img" aria-label="Ledge's panel: a commit message, the Commit button and the changed files">
+          <div aria-hidden="true">
+            <div class="head">ledge <span>· main ↑1</span></div>
+            <div class="msg">Add the menu bar L</div>
+            <div class="btn">Commit</div>
+            <div class="sec">Changes</div>
+            <div class="row">EdgeController.swift <i style="color: #ff9f0a">M</i></div>
+            <div class="row">TabView.swift <i style="color: #ff9f0a">M</i></div>
+            <div class="row">MenuBarItem.swift <i style="color: #30d158">A</i></div>
+          </div>
+        </div>
+        <figcaption>commit, push, done</figcaption>
+      </figure>
+    </div>
+
+    <p class="hand-note hide-narrow" style="left: 0; top: 1000px; margin: 0; transform: rotate(-6deg)">or just press</p>
+    <svg class="arrow hide-narrow" style="left: 150px; top: 936px" width="50" height="56" viewBox="0 0 50 56" aria-hidden="true"><path d="M6 52c12-8 24-22 30-42M36 10l-10 6M36 10l4 11"/></svg>
+    <div class="sticker" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><polygon points="60.0,2.0 68.5,11.7 79.8,5.5 84.5,17.6 97.3,15.6 97.5,28.5 110.2,31.0 106.0,43.2 117.1,49.9 109.0,60.0 117.1,70.1 106.0,76.8 110.2,89.0 97.5,91.5 97.3,104.4 84.5,102.4 79.8,114.5 68.5,108.3 60.0,118.0 51.5,108.3 40.2,114.5 35.5,102.4 22.7,104.4 22.5,91.5 9.8,89.0 14.0,76.8 2.9,70.1 11.0,60.0 2.9,49.9 14.0,43.2 9.8,31.0 22.5,28.5 22.7,15.6 35.5,17.6 40.2,5.5 51.5,11.7" fill="#f6e08a" stroke="#18181a" stroke-width="2.5" stroke-linejoin="round"/></svg>
+      <span>⌥⌘L</span>
+    </div>
+  </header>
+
+  <section class="features" id="features" aria-labelledby="features-title">
+    <div class="lead">
+      <span class="hand-note">what's inside ↓</span>
+      <h2 id="features-title">Everything an IDE sidebar gave you, on the edge of the screen.</h2>
+    </div>
+    <div class="cards">
+      <div class="card"><span class="tape green" aria-hidden="true"></span><h3>Source Control</h3><p>Stage and unstage files, commit or amend, push, pull and fetch. The commits to push and to pull sit below your changes.</p></div>
+      <div class="card"><span class="tape yellow" aria-hidden="true"></span><h3>Diff card</h3><p>Click a file to see its diff beside the panel. Stage it or open it in your editor, then move on to the next one.</p></div>
+      <div class="card"><span class="tape blue" aria-hidden="true"></span><h3>Branch &amp; Graph</h3><p>Your branch against its base since they split, and the commit graph of every branch, or of the current one.</p></div>
+      <div class="card"><span class="tape pink" aria-hidden="true"></span><h3>Files</h3><p>The repository's folders and files, as in your editor, each with its Git status. Ignored files are dimmed.</p></div>
+      <div class="card"><span class="tape green" aria-hidden="true"></span><h3>Pull Requests</h3><p>The open pull requests on GitHub, with their review and checks. Click one to open it. Uses the <a href="https://cli.github.com">GitHub CLI</a>.</p></div>
+      <div class="card"><span class="tape yellow" aria-hidden="true"></span><h3>Follows your pane</h3><p>In <a href="https://www.superlogical.com/rex">Rex</a>, the panel shows the repository of the pane you are working in, and switches with you.</p></div>
     </div>
   </section>
 
-  <section class="wrap quiet" aria-label="How Ledge stays out of the way">
-    <div>
-      <h3>Opens when you want it</h3>
-      <p>Hover the edge of the screen, press <kbd>⌥⌘L</kbd>, or pick it from the L in the menu bar.</p>
-    </div>
-    <div>
-      <h3>Keeps your focus</h3>
-      <p>Looking, scrolling and clicking never take the keyboard from your terminal. It closes when you move away.</p>
-    </div>
-    <div>
-      <h3>Hides when you don't</h3>
-      <p>Slide the tab into the edge from the menu bar. At rest, Ledge uses next to no CPU.</p>
-    </div>
-  </section>
-
-  <div class="wrap closing">
-    <img src="icon.png" alt="">
-    <h2>Try Ledge.</h2>
+  <div class="closing">
+    <img src="icon.png" alt="The Ledge app icon: a white L with an orange dot">
+    <span class="hand-note">go on, give it a try</span>
     <a class="download" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+      <span class="key"><svg viewBox="0 0 16 16" fill="none" stroke="#18181a" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></span>
       Download for Mac
     </a>
     <p class="meta">Open the DMG and drag Ledge to Applications.</p>
   </div>
-</main>
+</div>
 
 <footer>
   <div class="wrap">
-    <span>Ledge, a Git panel for macOS.</span>
-    <span><a href="https://github.com/rubenrca/ledge-releases/releases">All releases</a></span>
+    <span>Ledge · a Git panel for macOS</span>
+    <a href="https://github.com/rubenrca/ledge-releases/releases">All releases</a>
   </div>
 </footer>
 </body>
