@@ -5,6 +5,8 @@ small tab with the repository, the branch and how many files changed. Hover the
 edge or press **⌥⌘L** and it opens: follow what a coding agent is changing in
 the terminal, review each diff, commit and push, without opening an IDE.
 
+**Website:** [rubenrca.github.io/ledge-releases](https://rubenrca.github.io/ledge-releases/)
+
 ## Download
 
 **[Download the latest version](https://github.com/rubenrca/ledge-releases/releases/latest)**,
@@ -28,5 +30,7 @@ Needs macOS 26 or later and Git.
   open it in your editor from there.
 - Follows the focused pane in [Rex](https://www.superlogical.com/rex), and
   fetches connected repositories in the background.
+- **Menu bar:** the L in the menu bar shows the panel and hides or shows the
+  tab, which slides into the edge of the screen.
 
-This repository only holds Ledge's releases.
+This repository only holds Ledge's releases and its website (in `docs/`).

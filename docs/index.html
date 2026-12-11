@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledge: Git on the edge of your screen</title>
+<meta name="description" content="Ledge is a Git panel for macOS that lives on the edge of your screen. See what your coding agent is changing, review each diff, commit and push without leaving the terminal.">
+<meta property="og:title" content="Ledge: Git on the edge of your screen">
+<meta property="og:description" content="A Git panel for macOS that lives on the edge of your screen.">
+<meta property="og:image" content="https://rubenrca.github.io/ledge-releases/icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root {
+    --bg: #0b0b0c;
+    --surface: #111113;
+    --raised: #1c1c1e;
+    --text: #ededf0;
+    --secondary: #a1a1a8;
+    --hairline: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.14);
+    --orange: #ff9f0a;
+    --green: #30d158;
+    --blue: #409cff;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--text); }
+  a:hover { color: #fff; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; }
+  .brand img { width: 28px; height: 28px; }
+  header nav a { color: var(--secondary); text-decoration: none; font-size: 15px; }
+  header nav a:hover { color: var(--text); }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; align-items: center; padding: 72px 0 96px; }
+  .hero-icon { width: 112px; height: 112px; margin: 0 0 20px -8px; }
+  h1 { font-size: 56px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 20px; font-weight: 700; }
+  .lede { font-size: 20px; color: var(--secondary); margin: 0 0 32px; max-width: 34em; }
+  .lede strong { color: var(--text); font-weight: 500; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .download {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 48px; padding: 0 24px; border-radius: 999px;
+    background: var(--orange); color: #111113; font-weight: 600; text-decoration: none;
+  }
+  .download:hover { color: #111113; background: #ffb340; }
+  .download svg { width: 18px; height: 18px; }
+  .meta { color: var(--secondary); font-size: 14px; margin: 16px 0 0; }
+
+  /* The tab on the screen's right edge, drawn after the app's own. */
+  .screen {
+    position: relative; aspect-ratio: 4 / 3.4; border-radius: 22px; overflow: hidden;
+    background: #161618; border: 1px solid var(--hairline);
+  }
+  .term { position: absolute; inset: 28px 96px 28px 28px; font: 13px/1.9 ui-monospace, "SF Mono", Menlo, monospace; color: #6e6e76; }
+  .term b { color: var(--text); font-weight: 500; }
+  .term .ok { color: var(--green); }
+  .term .mod { color: var(--orange); }
+  .tab {
+    position: absolute; right: 0; top: 18%;
+    width: 38px; padding: 13px 0; border-radius: 15px 0 0 15px;
+    background: var(--surface); border: 0.5px solid var(--border); border-right: 0;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    font-size: 12.5px;
+  }
+  .tab .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+  .tab .count { font-weight: 600; font-size: 13px; margin-top: -5px; font-variant-numeric: tabular-nums; }
+  .tab .rule { width: 16px; height: 1px; background: rgba(255, 255, 255, 0.18); }
+  .tab .ahead { font: 11.5px ui-monospace, "SF Mono", Menlo, monospace; color: var(--secondary); }
+  .tab .label { writing-mode: vertical-rl; white-space: nowrap; }
+  .tab .label span { color: var(--secondary); }
+
+  section h2 { font-size: 32px; letter-spacing: -0.02em; margin: 0 0 8px; }
+  section .sub { color: var(--secondary); margin: 0 0 36px; }
+  .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .feature { background: var(--surface); border: 1px solid var(--hairline); border-radius: 18px; padding: 24px; }
+  .feature h3 { font-size: 17px; margin: 0 0 6px; }
+  .feature p { margin: 0; color: var(--secondary); font-size: 15px; }
+
+  .quiet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 96px 0; }
+  .quiet div { border-top: 1px solid var(--border); padding-top: 18px; }
+  .quiet h3 { margin: 0 0 6px; font-size: 17px; }
+  .quiet p { margin: 0; color: var(--secondary); font-size: 15px; }
+  kbd { font: 14px -apple-system, BlinkMacSystemFont, sans-serif; background: var(--raised); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; color: var(--text); }
+
+  .closing { text-align: center; padding: 24px 0 96px; }
+  .closing img { width: 72px; height: 72px; }
+  .closing h2 { margin: 12px 0 24px; }
+
+  footer { border-top: 1px solid var(--hairline); color: var(--secondary); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 24px; padding-bottom: 40px; }
+  footer a { color: var(--secondary); }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 40px 0 64px; }
+    h1 { font-size: 42px; }
+    .features, .quiet { grid-template-columns: minmax(0, 1fr); }
+    .quiet { padding: 64px 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="favicon.png" alt="">Ledge</a>
+    <nav><a href="https://github.com/rubenrca/ledge-releases/releases">Releases</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <img class="hero-icon" src="icon.png" alt="The Ledge app icon: a white L with an orange dot">
+      <h1>Git on the edge of your screen.</h1>
+      <p class="lede">Ledge is a small tab on the edge of your Mac's screen. Hover it and a Git panel opens: <strong>see what your coding agent is changing, review each diff, commit and push</strong>, without leaving the terminal or opening an IDE.</p>
+      <div class="actions">
+        <a class="download" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+          Download for Mac
+        </a>
+        <a href="https://github.com/rubenrca/ledge-releases/releases">Release notes</a>
+      </div>
+      <p class="meta">macOS 26 or later · Needs Git · Signed and notarized · Updates itself</p>
+    </div>
+
+    <div class="screen" role="img" aria-label="A terminal with Ledge's tab on the right edge of the screen, showing 3 changed files and one commit to push on the main branch of the ledge repository">
+      <div class="term" aria-hidden="true">
+        <div><b>~/Dev/ledge</b> on main</div>
+        <div>› agent is editing files…</div>
+        <div class="mod">  M Sources/Panel.swift</div>
+        <div class="mod">  M Sources/Tab.swift</div>
+        <div class="ok">  A Sources/MenuBar.swift</div>
+        <div>› running tests</div>
+        <div class="ok">  ✓ 48 passed</div>
+      </div>
+      <div class="tab" aria-hidden="true">
+        <div class="dot"></div>
+        <div class="count">3</div>
+        <div class="rule"></div>
+        <div class="ahead">↑1</div>
+        <div class="label"><strong>ledge</strong><span> · main</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="wrap" aria-labelledby="features">
+    <h2 id="features">Everything a sidebar gave you, on the edge.</h2>
+    <p class="sub">The views you miss from an IDE while an agent works in the terminal.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>Source Control</h3>
+        <p>Stage and unstage files, commit or amend, push, pull and fetch. The commits to push and to pull sit below your changes.</p>
+      </div>
+      <div class="feature">
+        <h3>Diff card</h3>
+        <p>Click a file to see its diff beside the panel. Stage it or open it in your editor, then move on to the next one.</p>
+      </div>
+      <div class="feature">
+        <h3>Branch and Graph</h3>
+        <p>Your branch against its base since they split, and the commit graph of every branch, or of the current one.</p>
+      </div>
+      <div class="feature">
+        <h3>Files</h3>
+        <p>The repository's folders and files, as in your editor, each with its Git status. Ignored files are dimmed.</p>
+      </div>
+      <div class="feature">
+        <h3>Pull Requests</h3>
+        <p>The open pull requests on GitHub, with their review and checks. Click one to open it. Uses the <a href="https://cli.github.com">GitHub CLI</a>.</p>
+      </div>
+      <div class="feature">
+        <h3>Follows your terminal</h3>
+        <p>In <a href="https://www.superlogical.com/rex">Rex</a>, the panel shows the repository of the pane you are working in, and switches with you.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap quiet" aria-label="How Ledge stays out of the way">
+    <div>
+      <h3>Opens when you want it</h3>
+      <p>Hover the edge of the screen, press <kbd>⌥⌘L</kbd>, or pick it from the L in the menu bar.</p>
+    </div>
+    <div>
+      <h3>Keeps your focus</h3>
+      <p>Looking, scrolling and clicking never take the keyboard from your terminal. It closes when you move away.</p>
+    </div>
+    <div>
+      <h3>Hides when you don't</h3>
+      <p>Slide the tab into the edge from the menu bar. At rest, Ledge uses next to no CPU.</p>
+    </div>
+  </section>
+
+  <div class="wrap closing">
+    <img src="icon.png" alt="">
+    <h2>Try Ledge.</h2>
+    <a class="download" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+      Download for Mac
+    </a>
+    <p class="meta">Open the DMG and drag Ledge to Applications.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Ledge, a Git panel for macOS.</span>
+    <span><a href="https://github.com/rubenrca/ledge-releases/releases">All releases</a></span>
+  </div>
+</footer>
+</body>
+</html>
