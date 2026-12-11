@@ -134,23 +134,44 @@
   .p-menu { right: -24px; top: 120px; transform: rotate(3.5deg); }
   .p-panel { right: -24px; top: 660px; transform: rotate(-3deg); }
 
-  /* The tab on a screen edge, drawn after the app's own. */
-  .desk { background: #1b1b1e; height: 100%; font: 11px/1.9 ui-monospace, "SF Mono", Menlo, monospace; color: #77777f; padding: 18px 70px 18px 18px; text-align: left; }
-  .desk b { color: #ededf0; font-weight: 500; }
-  .desk .m { color: var(--orange); }
-  .desk .a { color: #30d158; }
-  .tab {
-    position: absolute; right: 0; top: 34px; width: 34px; padding: 12px 0;
-    border-radius: 14px 0 0 14px; background: #111113; border: 0.5px solid rgba(255, 255, 255, 0.16); border-right: 0;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); color: #ededf0;
-    display: flex; flex-direction: column; align-items: center; gap: 9px; font-size: 11.5px;
+  /* A Mac desktop in miniature: menu bar, a terminal, the Dock, and Ledge's tab on the edge. */
+  .mac {
+    height: 100%; text-align: left; color: #ededf0;
+    background:
+      radial-gradient(90% 70% at 85% 105%, rgba(255, 166, 107, 0.85), transparent 60%),
+      radial-gradient(80% 70% at 10% 0%, rgba(120, 160, 255, 0.7), transparent 65%),
+      linear-gradient(155deg, #23336b, #4b3f86 55%, #a8607f);
   }
-  .tab .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
-  .tab .count { font-weight: 600; margin-top: -4px; }
-  .tab .rule { width: 14px; height: 1px; background: rgba(255, 255, 255, 0.18); }
-  .tab .ahead { font: 10.5px ui-monospace, Menlo, monospace; color: #a1a1a8; }
-  .tab .label { writing-mode: vertical-rl; white-space: nowrap; }
-  .tab .label span { color: #a1a1a8; }
+  .mac .mb { display: flex; align-items: center; gap: 7px; height: 13px; padding: 0 6px; background: rgba(255, 255, 255, 0.32); color: #1c1c1e; font: 500 6.5px/1 -apple-system, BlinkMacSystemFont, sans-serif; }
+  .mac .mb b { font-weight: 700; }
+  .mac .mb .right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .mac .mb svg { width: 10px; height: 10px; display: block; }
+  .mac .mb .batt { width: 11px; height: 5.5px; border: 0.8px solid #1c1c1e; border-radius: 1.5px; position: relative; }
+  .mac .mb .batt::after { content: ""; position: absolute; inset: 0.8px 3px 0.8px 0.8px; background: #1c1c1e; border-radius: 0.5px; }
+  .mac .win { position: absolute; left: 9px; top: 22px; width: 156px; height: 134px; border-radius: 7px; overflow: hidden; background: rgba(22, 22, 24, 0.97); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14); }
+  .mac .tb { position: relative; display: flex; align-items: center; gap: 3.5px; height: 15px; padding: 0 6px; background: #2b2b2e; }
+  .mac .tb i { width: 5.5px; height: 5.5px; border-radius: 50%; }
+  .mac .tb span { position: absolute; inset: 0; text-align: center; font: 500 6.5px/15px -apple-system, BlinkMacSystemFont, sans-serif; color: #a1a1a8; }
+  .mac .tx { padding: 7px 8px; font: 7px/1.8 ui-monospace, "SF Mono", Menlo, monospace; color: #8e8e95; white-space: nowrap; }
+  .mac .tx b { color: #ededf0; font-weight: 500; }
+  .mac .tx .p { color: #bf5af2; }
+  .mac .tx .o { color: var(--orange); }
+  .mac .tx .g { color: #30d158; }
+  .mac .tx .cur { display: inline-block; width: 4px; height: 8px; background: #ededf0; vertical-align: -1px; }
+  .mac .dock { position: absolute; left: 50%; bottom: 5px; transform: translateX(-58%); display: flex; gap: 3px; padding: 3px; border-radius: 6px; background: rgba(255, 255, 255, 0.28); }
+  .mac .dock i { width: 12px; height: 12px; border-radius: 3.5px; display: grid; place-items: center; font: 700 5px/1 ui-monospace, Menlo, monospace; color: #fff; font-style: normal; }
+  .mac .tab {
+    position: absolute; right: 0; top: 30px; width: 22px; padding: 8px 0 9px;
+    border-radius: 9px 0 0 9px; background: #111113; border: 0.5px solid rgba(255, 255, 255, 0.2); border-right: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    display: flex; flex-direction: column; align-items: center; gap: 5px; font: 7.5px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .mac .tab .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--orange); }
+  .mac .tab .count { font-weight: 600; font-size: 8px; margin-top: -2px; }
+  .mac .tab .rule { width: 9px; height: 0.5px; background: rgba(255, 255, 255, 0.25); }
+  .mac .tab .ahead { font: 6.5px ui-monospace, Menlo, monospace; color: #a1a1a8; }
+  .mac .tab .label { writing-mode: vertical-rl; white-space: nowrap; }
+  .mac .tab .label span { color: #a1a1a8; }
 
   /* The menu bar and the L's menu. */
   .sky { height: 100%; background: linear-gradient(#cfd6e6, #e9e4dc); text-align: left; }
@@ -282,15 +303,32 @@
     <div class="shots">
       <figure class="polaroid p-tab">
         <span class="tape blue" aria-hidden="true"></span>
-        <div class="shot desk" role="img" aria-label="Ledge's tab on the right edge of the screen, beside a terminal, showing 3 changed files and one commit to push">
-          <div aria-hidden="true">
-            <div><b>~/Dev/ledge</b></div>
-            <div>› agent at work…</div>
-            <div class="m">  M Panel.swift</div>
-            <div class="m">  M Tab.swift</div>
-            <div class="a">  A MenuBar.swift</div>
-            <div>› tests</div>
-            <div class="a">  ✓ passed</div>
+        <div class="shot mac" role="img" aria-label="A Mac desktop: a Terminal window where an agent edited three files, and Ledge's tab on the right edge of the screen showing 3 changes and one commit to push on the main branch of ledge">
+          <div class="mb" aria-hidden="true">
+            <b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span>
+            <span class="right">
+              <svg viewBox="0 0 18 18"><path d="M4.95 2.25h1.9q.7 0 .7.7v8.8q0 .5.5.5h5.5q.7 0 .7.7v1.6q0 .7-.7.7H5.65q-1.4 0-1.4-1.4V2.95q0-.7.7-.7z" fill="#1c1c1e"/><circle cx="12.35" cy="4.15" r="1.9" fill="#1c1c1e"/></svg>
+              <span class="batt"></span><span>Thu 10:33</span>
+            </span>
+          </div>
+          <div class="win" aria-hidden="true">
+            <div class="tb"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i><span>ledge — claude</span></div>
+            <div class="tx">
+              <div><b>~/Dev/ledge</b> <span class="p">❯</span> claude</div>
+              <div><span class="o">⏺</span> Editing 3 files…</div>
+              <div><span class="o">  M</span> Panel.swift</div>
+              <div><span class="o">  M</span> Tab.swift</div>
+              <div><span class="g">  A</span> MenuBar.swift</div>
+              <div><span class="g">✓</span> Tests passed</div>
+              <div><span class="p">❯</span> <span class="cur"></span></div>
+            </div>
+          </div>
+          <div class="dock" aria-hidden="true">
+            <i style="background: linear-gradient(#6fc3ff, #2f7cf6)"></i>
+            <i style="background: linear-gradient(#ffffff, #dcdce2)"></i>
+            <i style="background: #1d1d1f">&gt;_</i>
+            <i style="background: linear-gradient(#ffd25e, #f5a623)"></i>
+            <i style="background: linear-gradient(#8ee07a, #34c759)"></i>
           </div>
           <div class="tab" aria-hidden="true">
             <div class="dot"></div><div class="count">3</div><div class="rule"></div><div class="ahead">↑1</div>
