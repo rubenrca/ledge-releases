@@ -1,187 +1,406 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f7f4">
   <title>Ledge — Git at the edge of your screen</title>
-  <meta name="description" content="Ledge is a native Git panel for macOS. See what your coding agent changed, review diffs, commit and push without leaving the terminal.">
+  <meta name="description" content="Ledge is a native Git panel for macOS. See what your coding agent changed, review diffs, commit and push without leaving your terminal.">
   <meta property="og:title" content="Ledge — Git at the edge of your screen">
-  <meta property="og:description" content="Review your coding agent’s changes and push commits from a small Git panel for macOS.">
+  <meta property="og:description" content="Review your agent’s changes and push commits from a small Git panel for macOS.">
   <meta property="og:image" content="https://rubenrca.github.io/ledge-releases/icon.png">
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&amp;family=Inter+Tight:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=Silkscreen&amp;display=swap">
+  <link rel="preload" as="image" href="art/torres-del-paine.webp">
+  <link rel="preload" as="font" href="fonts/bricolage-grotesque.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="fonts/geist.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="preview.css">
+  <script defer src="preview.js"></script>
 </head>
-<body>
+<body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="download" viewBox="0 0 24 24">
-      <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
-    </symbol>
-    <symbol id="external" viewBox="0 0 24 24">
-      <path d="M5 19 19 5M6 5h13v13"/>
-    </symbol>
+    <symbol id="down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></symbol>
+    <symbol id="arrow" viewBox="0 0 16 16"><path d="M2 8h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></symbol>
     <symbol id="apple" viewBox="0 0 24 24">
-      <path fill="currentColor" stroke="none" d="M15.8 3.9c.8-1 1.3-2.2 1.2-3.5-1.3.1-2.8.9-3.6 1.9-.8.9-1.4 2.2-1.3 3.4 1.4.1 2.8-.7 3.7-1.8ZM21.6 17c-.5 1.2-1 2.2-1.8 3.4-1 1.4-2.1 3-3.8 3-1.4 0-1.9-.9-3.9-.9-1.9 0-2.5.9-3.9.9-1.6.1-2.9-1.7-3.8-3.1C1.6 16.2.9 11 3 8.3a5.9 5.9 0 0 1 4.8-2.6c1.7 0 3.1 1 4.1 1 1 0 2.9-1.2 4.9-1.1 1.7.1 3.3.8 4.4 2.4a5.1 5.1 0 0 0 .4 9Z"/>
+      <path fill="currentColor" stroke="none" d="M15.8 3.9c.8-1 1.3-2.2 1.2-3.5-1.3.1-2.8.9-3.6 1.9-.8.9-1.4 2.2-1.3 3.4 1.4.1 2.8-.7 3.7-1.8ZM21.6 17c-.5 1.2-1 2.2-1.8 3.4-1 1.4-2.1 3-3.8 3-1.4 0-1.9-.9-3.9-.9-1.9 0-2.9.9-4 .9-1.6.1-2.9-1.7-3.7-3.1C1.6 16.2.9 11 3 8.3a5.9 5.9 0 0 1 4.8-2.6c1.7 0 3.1 1 4.1 1 1 0 2.9-1.2 4.9-1.1 1.8 0 3.3.8 4.4 2.4a5.1 5.1 0 0 0 .4 9Z"/>
     </symbol>
-    <symbol id="branch" viewBox="0 0 18 18">
-      <circle cx="5" cy="4" r="2.2"/><circle cx="5" cy="14" r="2.2"/><circle cx="13" cy="4" r="2.2"/>
-      <path d="M5 6.2v5.6M13 6.2c0 3.4-2.4 5.7-7 5.7"/>
-    </symbol>
-    <symbol id="chevron" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></symbol>
+    <!-- The five rail glyphs use the 18-point paths from Ledge's ViewIcons.swift. -->
+    <symbol id="source" viewBox="0 0 18 18"><path d="M9 2.25v4.5m0 4.5v4.5"/><circle cx="9" cy="9" r="2.25"/></symbol>
+    <symbol id="files" viewBox="0 0 18 18"><path d="M3.5 5h5.7l3.3 3.3V16h-9zM9.2 5v3.3h3.3M6.5 2.5H12L15.5 6v7"/></symbol>
+    <symbol id="compare" viewBox="0 0 18 18"><circle cx="4.5" cy="3.8" r="2.2"/><circle cx="4.5" cy="14.2" r="2.2"/><circle cx="13.5" cy="14.2" r="2.2"/><path d="M4.5 6v6m9 0V7.6c0-2-1.3-3.3-3.3-3.3H8.4m2-2-2 2 2 2"/></symbol>
+    <symbol id="branch" viewBox="0 0 18 18"><circle cx="5" cy="3.8" r="2.2"/><circle cx="5" cy="14.2" r="2.2"/><circle cx="13" cy="3.8" r="2.2"/><path d="M5 6v6m8-6c0 3.6-4.6 4.2-7.4 6.1"/></symbol>
+    <symbol id="chat" viewBox="0 0 18 18"><path d="M9 12.5h4a2.5 2.5 0 0 0 2.5-2.5V5.5A2.5 2.5 0 0 0 13 3H5a2.5 2.5 0 0 0-2.5 2.5V10A2.5 2.5 0 0 0 5 12.5h.5v3zM6 6.5h6M6 9.25h4"/></symbol>
+    <symbol id="more" viewBox="0 0 16 16"><g fill="currentColor" stroke="none"><circle cx="2.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13.5" cy="8" r="1.4"/></g></symbol>
+    <symbol id="fetch" viewBox="0 0 18 18"><path d="M2 8a7.1 7.1 0 0 1 12.7-3L16 7M16 3v4h-4m4 3a7.1 7.1 0 0 1-12.7 3L2 11m0 4v-4h4"/></symbol>
+    <symbol id="open" viewBox="0 0 18 18"><path d="M8 3H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4M8 10l8-8m-5 0h5v5"/></symbol>
+    <symbol id="collapse" viewBox="0 0 18 18"><path d="m2 2 5.5 5.5M3 7.5h4.5V3M16 16l-5.5-5.5M15 10.5h-4.5V15"/></symbol>
+    <symbol id="check" viewBox="0 0 16 16"><path d="m2.5 8 3.5 4 7.5-8"/></symbol>
+    <symbol id="pr" viewBox="0 0 18 18"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="14" cy="14" r="2"/><path d="M4 6v6m10 0V7q0-3-3-3H9m2-2-2 2 2 2"/></symbol>
+    <symbol id="folder" viewBox="0 0 20 20"><path d="M2 5a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="terminal" viewBox="0 0 20 20"><path d="m3 5 5 5-5 5m7 0h7"/></symbol>
+    <symbol id="code" viewBox="0 0 20 20"><path d="m6 6-4 4 4 4m8-8 4 4-4 4M12 3 8 17"/></symbol>
+    <symbol id="reload" viewBox="0 0 20 20"><path d="M3 10a7 7 0 1 0 2-5L3 7m0-5v5h5"/></symbol>
+    <symbol id="cross" viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8"/></symbol>
+    <symbol id="sidebar" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M8 3v14"/></symbol>
+    <symbol id="pin" viewBox="0 0 20 20"><path d="m11 2 7 7-3 1-3 3-.5 3.5-8-8L7 8l3-3zM8 12l-6 6"/></symbol>
+    <symbol id="search" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></symbol>
+    <symbol id="settings" viewBox="0 0 18 18"><path d="M2 4h14M2 9h14M2 14h14M6 2v4m6 1v4m-6 1v4"/></symbol>
   </svg>
-  <nav class="wrap" aria-label="Main">
-    <a href="./" class="brand">
-      <img src="wordmark.svg" width="147" height="46" alt="Ledge">
-    </a>
-    <a href="#features">Features</a>
-    <a class="releases" href="https://github.com/rubenrca/ledge-releases/releases">Releases <svg aria-hidden="true"><use href="#external"/></svg></a>
-    <a class="get" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">
-      <svg aria-hidden="true"><use href="#download"/></svg> Download
-    </a>
-  </nav>
-
-  <main class="wrap">
-    <header class="hero">
-      <div class="intro">
-        <p class="eyebrow"><span></span> Native macOS app</p>
-        <h1>Git at the <em>edge<svg aria-hidden="true" viewBox="0 0 210 24" preserveAspectRatio="none">
-          <path d="M3 18Q81 -2 207 8Q120 6 31 22" stroke="#ff8845" stroke-width="5"/>
-        </svg></em><br>of your screen.</h1>
-        <p class="summary">See what your coding agent changed. Review diffs, stage files, and push commits without leaving your terminal.</p>
-        <a class="download" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">
-          <svg aria-hidden="true"><use href="#apple"/></svg> Download for Mac
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a href="#top" class="brand"><img src="wordmark.svg" width="79" height="25" alt="Ledge"></a>
+      <nav aria-label="Main" id="navigation">
+        <details>
+          <summary>Product <svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div>
+            <a href="#demo">Interactive demo</a>
+            <a href="#product">Features</a>
+            <a href="#performance">Performance</a>
+            <a href="#questions">Questions</a>
+          </div>
+        </details>
+        <details>
+          <summary>Developers <svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div>
+            <a href="#start">Getting started</a>
+            <a href="#repositories">Rex integration</a>
+            <a href="#pull-requests">GitHub pull requests</a>
+            <a href="https://github.com/rubenrca/ledge-releases#readme">Documentation ↗</a>
+          </div>
+        </details>
+        <a href="#changelog">Changelog</a>
+      </nav>
+      <div class="tools">
+        <a class="github" href="https://github.com/rubenrca/ledge-releases" aria-label="Ledge releases on GitHub">
+          <img src="logos/github.svg" alt="" width="16" height="16"><span>v1.3.0</span>
         </a>
-        <p class="requirements">Requires macOS 26 or later and Git.</p>
+        <a class="manual" href="https://github.com/rubenrca/ledge-releases#readme" aria-label="Documentation">
+          <svg aria-hidden="true"><use href="#book"/></svg>
+        </a>
+        <a class="pill download" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">Download</a>
+        <button class="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h16M2 13h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">Git at the edge of your screen.</h1>
+      <p>Review your agent’s changes, commit and push without leaving the terminal.</p>
+      <div class="actions">
+        <a class="pill download" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">Download for macOS <span aria-hidden="true">⤓</span></a>
+        <a class="pill secondary" href="https://github.com/rubenrca/ledge-releases"><img src="logos/github.svg" width="17" height="17" alt=""> View on GitHub</a>
       </div>
 
-      <figure class="preview">
-        <div class="desktop" aria-hidden="true">
-          <div class="menubar">
-            <svg><use href="#apple"/></svg><b>Terminal</b> Shell <span>Edit</span> View <span>Window</span> Help
-            <svg class="menu-logo" viewBox="0 0 18 18"><path d="M4.5 2.75Q4.5 2 5.25 2H7.25Q8 2 8 2.75V12Q8 12.5 8.5 12.5H13.75Q14.5 12.5 14.5 13.25V15.25Q14.5 16 13.75 16H6.5Q4.5 16 4.5 14Z"/><circle cx="12.25" cy="4.25" r="2.25"/></svg>
-            <svg viewBox="0 0 20 16"><path d="M2 5q8-7 16 0M5 8q5-4.5 10 0m-7 3q2-2 4 0M10 14h.1"/></svg>
-            <svg viewBox="0 0 24 16"><rect x="1" y="3" width="19" height="10" rx="2"/><path d="M23 7v2M4 8h12" stroke-width="4"/></svg>
-            Fri 9:41 AM
-          </div>
-          <div class="terminal">
-            <div class="titlebar"><i></i><i></i><i></i><span>atlas — codex</span></div>
-            <div class="console">
-              <div><b>~/Dev/atlas</b> <span>❯</span> codex</div>
-              <p><span>›</span> Add a search shortcut</p>
-              <div><strong>✓</strong> Updated 3 files</div>
-              <div><strong>✓</strong> 24 tests passed</div>
-              <p><span>›</span> <i></i></p>
+      <figure id="demo" aria-label="Try Ledge with a sample repository">
+        <div class="bezel">
+          <div class="desktop">
+            <div class="menubar">
+              <svg aria-hidden="true"><use href="#apple"/></svg><b>Terminal</b>
+              <span>Shell</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span>
+              <div class="notch"></div>
+              <button data-action="panel" aria-label="Toggle Ledge panel" title="Toggle Ledge panel">
+                <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4 2h4v10h6v4H5q-1 0-1-1Z"/><circle cx="12.5" cy="4" r="2" fill="currentColor" stroke="none"/></svg>
+              </button>
+              <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 5q8-7 16 0M5 8q5-4.5 10 0m-7 3q2-2 4 0M10 14h.1"/></svg>
+              <svg viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="3" width="19" height="10" rx="2"/><path d="M23 7v2M4 8h12" stroke-width="4"/></svg>
+              <svg aria-hidden="true"><use href="#search"/></svg>
+              <time datetime="09:41">Fri Dec 11 &nbsp;9:41 AM</time>
             </div>
-          </div>
-          <label class="edge-tab" for="panel">
-            <i></i><b>3</b><small>↑1</small><span><b>atlas</b> · feat/search</span>
-          </label>
-          <div class="panel">
-            <div class="content">
-              <div class="repo">atlas <svg><use href="#chevron"/></svg>
-                <svg class="pin" viewBox="0 0 20 20"><path d="m12 2 6 6-2 1-3 3v3l-8-8h3l3-3zM9 11l-6 6"/></svg> ···
+            <div class="workspace terminal-only" aria-label="Sample terminal" role="group">
+              <div class="titlebar">
+                <div class="lights">
+                  <button data-action="hide" aria-label="Close window"></button>
+                  <button data-action="hide" aria-label="Minimize window"></button>
+                  <button data-action="zoom" aria-label="Zoom window"></button>
+                </div>
+                <button class="sidebar-toggle" data-action="sidebar" aria-label="Toggle editor sidebar"><svg><use href="#sidebar"/></svg></button>
+                <span><svg aria-hidden="true"><use href="#folder"/></svg> <span class="window-repo">atlas</span><span class="process"> — codex</span></span>
               </div>
-              <div class="branch"><svg><use href="#branch"/></svg>feat/search <span>↑1 ↓0</span></div>
-              <div class="section">Source Control</div>
-              <div class="message">Add ⌘K to open search</div>
-              <div class="commit">Commit <svg><use href="#chevron"/></svg></div>
-              <div class="sync"><span>↓ Pull</span><span>↑ Push 1</span><span>⟳</span></div>
-              <div class="section"><svg><use href="#chevron"/></svg> Staged <b>1</b><span>−</span></div>
-              <div class="file"><b class="plus">A</b> Search.swift <small class="plus">+32</small></div>
-              <div class="section"><svg><use href="#chevron"/></svg> Changes <b>2</b><span>+</span></div>
-              <label class="file selected" for="diff"><b>M</b> App.swift <small class="plus">+2</small><small class="minus">−1</small></label>
-              <div class="file"><b>M</b> Toolbar.swift <small class="plus">+8</small><small class="minus">−3</small></div>
-              <div class="section outgoing"><svg><use href="#chevron"/></svg> Outgoing <b>↑1</b></div>
+              <div class="transcript" aria-label="Sample Codex session" role="group">
+                <div class="command"><b>~/Dev/atlas</b> <span>feat/search</span> <strong>❯</strong> codex</div>
+                <div class="prompt">Add a shortcut to open search with ⌘K.</div>
+                <div class="log"><b>Edited</b> <span class="change-summary"></span></div>
+                <div class="edited-files"></div>
+                <div class="log"><b>Ran</b> swift test</div>
+                <div class="test-result">└ <span>✓</span> 24 tests passed</div>
+                <div class="elapsed">Worked for 32s</div>
+                <div class="log">Search now opens with <b>⌘K</b> or from the toolbar.</div>
+                <div class="prompt ready" aria-hidden="true"></div>
+              </div>
+              <div class="work-area">
+                <aside aria-label="Example project">
+                  <div class="sidebar-icons" aria-hidden="true"><svg><use href="#files"/></svg><svg><use href="#search"/></svg><svg><use href="#branch"/></svg><svg><use href="#terminal"/></svg></div>
+                  <b class="group"></b>
+                  <div class="tree"></div>
+                </aside>
+                <div class="editor">
+                  <div class="tabbar"><span></span><svg aria-hidden="true"><use href="#sidebar"/></svg></div>
+                  <div class="crumbs">atlas <i>›</i> Sources <i>›</i> Atlas <i>›</i> <span></span></div>
+                  <pre class="code" tabindex="0" aria-label="Example Swift source"></pre>
+                </div>
+              </div>
+              <div class="statusbar"></div>
             </div>
-            <div class="rail">
-              <span><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.5"/><path d="M9 2v4.5m0 5V16"/></svg><b>3</b></span>
-              <span><svg viewBox="0 0 18 18"><path d="M3 5h6l3 3v8H3zM9 5v3h3M6 2h6l3 3v8"/></svg></span>
-              <span><svg viewBox="0 0 18 18"><circle cx="4.5" cy="4" r="2.2"/><circle cx="4.5" cy="14" r="2.2"/><circle cx="13.5" cy="14" r="2.2"/><path d="M4.5 6v6m9 0V8q0-4-4-4H8l2-2M8 4l2 2"/></svg><b>2</b></span>
-              <span><svg><use href="#branch"/></svg></span>
-              <span><svg viewBox="0 0 18 18"><path d="M3 3h12v9H9l-4 3v-3H3zM6 6h6M6 9h4"/></svg><b>1</b></span>
-              <span><svg viewBox="0 0 18 18"><path d="M2 4h14M2 9h14M2 14h14M6 2v4m6 1v4m-6 1v4"/></svg></span>
+            <div class="hot-zone" aria-hidden="true" hidden></div>
+            <button class="edge-tab" hidden data-action="panel" aria-label="Open Source Control"></button>
+            <div class="panel dark" role="group" aria-label="Ledge panel" hidden>
+              <div class="panel-body">
+                <div class="content"></div>
+                <div class="fetch-status"></div>
+              </div>
+              <div class="rail" role="group" aria-label="Ledge views"></div>
             </div>
-          </div>
-          <div class="diff-card">
-            <div><b>App.swift</b><label for="panel">×</label></div>
-            <div class="path">Sources/Atlas</div>
-            <code>  Button("Search") {
-<span class="minus">-     showSearch = true</span><span class="plus">+     search.open()</span>  }
-<span class="plus">+ .keyboardShortcut("k")</span></code>
-            <div class="diff-actions"><span>Stage</span><span>Open in IDE</span></div>
+            <div class="diff-card dark" role="group" aria-label="Diff" hidden></div>
+            <div class="dock">
+              <button data-action="terminal" aria-label="Show terminal" title="Terminal"><svg><use href="#terminal"/></svg></button>
+              <button data-action="editor" aria-label="Show editor" title="Editor"><svg><use href="#code"/></svg></button>
+              <button data-action="panel" aria-label="Toggle Ledge" title="Ledge"><img src="icon.png" width="48" height="48" alt=""></button>
+              <button data-action="reset" aria-label="Reset demo" title="Reset demo"><svg><use href="#reload"/></svg></button>
+            </div>
+            <div class="sr-only" role="status"></div>
+            <noscript>Enable JavaScript to try the interactive Git panel.</noscript>
           </div>
         </div>
-        <figcaption>
-          <span class="hand" aria-hidden="true">Try it out
-            <svg viewBox="0 0 63 28"><path d="M2 9c12 14 29 19 48 4l9-9m-15 3 15-4c-2 5-2 9-2 15"/></svg>
-          </span>
-          <div class="modes" role="group" aria-label="Ledge preview">
-            <label><input type="radio" name="preview" id="tab" aria-label="Tab" aria-describedby="tab-info">Tab</label>
-            <label><input type="radio" name="preview" id="panel" aria-label="Panel" aria-describedby="panel-info" checked>Panel</label>
-            <label><input type="radio" name="preview" id="diff" aria-label="Diff" aria-describedby="diff-info">Diff</label>
-          </div>
-          <span class="sr-only" id="tab-info">A slim tab on the right edge shows three changed files and one outgoing commit on feat/search.</span>
-          <span class="sr-only" id="panel-info">The Source Control panel opens over the terminal with one staged file and two more changes.</span>
-          <span class="sr-only" id="diff-info">A diff beside the panel shows the new keyboard shortcut in App.swift.</span>
+        <figcaption aria-label="Demo steps">
+          <button data-action="tab"><span>1</span><b>Check the edge</b><small>See the branch and file count on the tab.</small></button>
+          <button data-action="source"><span>2</span><b>Open the panel</b><small>Find staged files and local changes.</small></button>
+          <button data-action="review"><span>3</span><b>Read a diff</b><small>Pick a file and use the arrows to move on.</small></button>
+          <button data-action="stage"><span>4</span><b>Stage a file</b><small>Try a commit or push in the sample repo.</small></button>
         </figcaption>
       </figure>
-    </header>
-
-    <section class="measurements" aria-label="Performance on Apple silicon">
-      <div class="notes">
-        <div class="note">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="20" rx="3"/><rect x="12" y="12" width="8" height="8"/><path d="M11 2v4m5-4v4m5-4v4M11 26v4m5-4v4m5-4v4M2 11h4m-4 5h4m-4 5h4m20-10h4m-4 5h4m-4 5h4"/></svg>
-          <strong>0%</strong>
-          <span>Idle CPU over 60 seconds</span>
-        </div>
-        <div class="note">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 2 5 18h10l-3 12 15-17H17z"/></svg>
-          <strong>49 ms</strong>
-          <span>Median time from save to tab update</span>
-        </div>
-        <div class="note">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 7h28v17H2v-5a2 2 0 0 0 0-4zm5 13h18M7 20v4m6-4v4m6-4v4m6-4v4M8 12v4m5-4v4m6-4v4m5-4v4"/></svg>
-          <strong>21 MB</strong>
-          <span>Ledge’s memory footprint</span>
-        </div>
-      </div>
-      <p>Measured on Apple silicon with four repositories connected at idle. Refresh tested on a 10,000-file repository.</p>
     </section>
 
-    <section id="features" aria-labelledby="features-title">
+    <section class="compatibility" aria-labelledby="agents-title">
+      <h2 id="agents-title">Ledge reads Git, so it works with any coding agent</h2>
+      <ul>
+        <li><img src="logos/claude-color.svg" alt="">Claude Code</li>
+        <li><img src="logos/openai.svg" alt="">Codex</li>
+        <li><img src="logos/opencode.svg" alt="">OpenCode</li>
+        <li><img src="logos/gemini-color.svg" alt="">Gemini CLI</li>
+        <li><img src="logos/cursor.svg" alt="">Cursor</li>
+        <li><img src="logos/githubcopilot.svg" alt="">GitHub Copilot</li>
+        <li><img src="logos/windsurf.svg" alt="">Windsurf</li>
+      </ul>
+    </section>
+
+    <section class="block" id="product" aria-labelledby="product-title">
+      <div class="heading">
+        <h2 id="product-title">From the first edit to the last commit.</h2>
+        <p>Hover over the screen edge or press <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>L</kbd> to open Ledge. Try each view below with sample files.</p>
+      </div>
+      <div class="feature-grid">
+        <article id="diffs">
+          <div class="copy">
+            <h3>Review one file at a time</h3>
+            <p>Click a file to see its diff. Press <kbd>S</kbd> to stage it and move to the next change, or <kbd>O</kbd> to open it in your editor.</p>
+            <a class="more" href="#demo" data-show="review">Try a diff in the panel <svg><use href="#arrow"/></svg></a>
+          </div>
+          <div class="stage stone">
+            <div class="example" id="diff-example">
+              <div class="switcher" role="group" aria-label="Select a diff"></div>
+              <div class="dark"></div>
+            </div>
+          </div>
+        </article>
+
+        <article id="repositories">
+          <div class="copy">
+            <h3>Follow the active repository</h3>
+            <p>Switch panes in Rex and Ledge follows along. In any terminal, pick a repository or worktree from the panel.</p>
+            <a class="more" href="https://www.superlogical.com/rex">Explore Rex <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="stage clay">
+            <div class="dark picker">
+              <h4>Repositories <span id="current-repo">atlas</span></h4>
+              <label>Follow focused pane <input type="checkbox" role="switch" checked></label>
+              <p>This pane</p>
+              <button aria-pressed="true"><svg><use href="#folder"/></svg><b>atlas</b><small>feat/search</small></button>
+              <p>Other panes</p>
+              <button aria-pressed="false"><svg><use href="#folder"/></svg><b>orbit</b><small>main</small></button>
+              <button aria-pressed="false"><svg><use href="#folder"/></svg><b>docs</b><small>fix/links</small></button>
+            </div>
+          </div>
+        </article>
+
+        <article id="graph">
+          <div class="copy">
+            <h3>Trace a change back to its commit</h3>
+            <p>Follow the graph across branches, or narrow it to your own. Pick a commit to see the lines it changed.</p>
+            <a class="more" href="#demo" data-show="branch">Open the graph <svg><use href="#arrow"/></svg></a>
+          </div>
+          <div class="stage sage">
+            <div class="dark history" id="history-example"></div>
+          </div>
+        </article>
+
+        <article id="pull-requests">
+          <div class="copy">
+            <h3>See which pull requests need attention</h3>
+            <p>Check reviews and CI results before you switch windows. Your branch comes first. Open the conversation on GitHub when you’re ready to reply.</p>
+            <a class="more" href="https://cli.github.com/">Get the GitHub CLI <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="stage sand">
+            <div class="example" id="pr-example">
+              <div class="switcher" role="group" aria-label="Filter pull requests">
+                <button aria-pressed="true" data-filter="all">All open</button>
+                <button aria-pressed="false" data-filter="review">Needs review</button>
+                <button aria-pressed="false" data-filter="approved">Approved</button>
+              </div>
+              <div class="dark requests"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="block" id="performance" aria-labelledby="performance-title">
+      <div class="heading">
+        <h2 id="performance-title">A small footprint on your Mac.</h2>
+        <p>Measured on a Mac with an M4 chip, with four repositories connected at idle.</p>
+      </div>
+      <div class="metrics">
+        <article>
+          <div class="stage stone">
+            <div class="reading">
+              <div><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg> Idle CPU</div>
+              <strong>0.0<em>%</em></strong>
+              <small>0 wakeups over 60 seconds</small>
+            </div>
+          </div>
+          <div class="copy"><h3>Quiet between changes</h3><p>Ledge waits for file system events. With the tab folded, it only needs Git status to refresh the count.</p></div>
+        </article>
+        <article>
+          <div class="stage clay">
+            <div class="reading">
+              <div><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg> Save to tab update</div>
+              <strong>49<em> ms</em></strong>
+              <small>Median across a 10,000-file repository</small>
+            </div>
+          </div>
+          <div class="copy"><h3>Quick to catch an edit</h3><p>The change count updates as your agent writes files. You can follow along with the panel closed.</p></div>
+        </article>
+        <article>
+          <div class="stage sage">
+            <div class="reading">
+              <div><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2zm4 9h12m-12 0v3m6-3v3m6-3v3M7 9v3m5-3v3m5-3v3"/></svg> Memory footprint</div>
+              <strong>21<em> MB</em></strong>
+              <small>Ledge process at idle</small>
+            </div>
+          </div>
+          <div class="copy"><h3>Details on demand</h3><p>Ledge loads the graph when you open it and reads a commit’s diff one file at a time. Rex runs separately.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="block faq" id="questions" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions, answered</h2>
       <div>
-        <h2 id="features-title">Your Git sidebar,<br>one shortcut away.</h2>
-        <p>Hover over the edge of your screen to peek at changes while you type. Or open the panel with the keyboard.</p>
-        <div class="shortcut" role="img" aria-label="Option Command L"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>L</kbd></div>
+        <details>
+          <summary>What do I need to run Ledge?</summary>
+          <p>A Mac running macOS 26 or later and Git. Download the DMG, open it and drag Ledge to Applications. On first launch, choose the repositories you want Ledge to watch.</p>
+        </details>
+        <details>
+          <summary>Do I need Rex or a coding agent?</summary>
+          <p>No. Ledge reads the files in your Git working tree, whoever made the edits. Rex adds automatic switching when you focus a different pane.</p>
+        </details>
+        <details>
+          <summary>Will opening the panel interrupt my terminal?</summary>
+          <p>Hover at the screen edge and you can keep typing in the terminal. Open Ledge with <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>L</kbd> to use the keyboard in the panel. Press <kbd>Esc</kbd> to return.</p>
+        </details>
+        <details>
+          <summary>How do I see pull requests?</summary>
+          <p>Install the <a href="https://cli.github.com/">GitHub CLI</a> and run <code>gh auth login</code>. Ledge uses that session to list open pull requests. You can still use all four other views without it.</p>
+        </details>
+        <details>
+          <summary>What happens in the background?</summary>
+          <p>By default, Ledge fetches the current repository every five minutes and the others every thirty. Fetch updates remote references and leaves your working files alone. You can change the intervals or turn it off.</p>
+        </details>
       </div>
-      <dl>
-        <dt>Review changes one file at a time</dt>
-        <dd>Browse the file tree or pick a changed file to see its diff. Press <kbd>S</kbd> to stage it and jump to the next one, or <kbd>O</kbd> to open it in your editor.</dd>
-        <dt>Commit and sync in place</dt>
-        <dd>Write a commit message and press <kbd>⌘</kbd> <kbd>↩</kbd>. Check incoming and outgoing commits before you pull or push.</dd>
-        <dt>See where your branch stands</dt>
-        <dd>Compare your branch with its base and follow the commit graph. Sign in to the <a href="https://cli.github.com">GitHub CLI</a> to see open pull requests, review status, and CI checks.</dd>
-        <dt>Switch projects with your terminal</dt>
-        <dd>In <a href="https://www.superlogical.com/rex">Rex</a>, Ledge follows the focused pane. In any other terminal, pick a repository or worktree from the panel.</dd>
-      </dl>
     </section>
 
-    <div class="closing">
-      <img src="icon.png" loading="lazy" width="86" height="86" alt="">
-      <h2>Get Ledge for macOS</h2>
-      <p>Open the DMG and drag Ledge to Applications.</p>
-      <a class="download" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">
-        <svg aria-hidden="true"><use href="#apple"/></svg> Download for Mac
-      </a>
-      <p class="requirements">Signed and notarized · Automatic updates</p>
-    </div>
+    <section class="block updates" id="changelog" aria-label="Changelog and resources">
+      <article class="release">
+        <p class="version">Changelog · Ledge 1.3.0 · December 13, 2026</p>
+        <h2>What’s new in 1.3</h2>
+        <ul>
+          <li>Source Control shows the total lines added and removed across your local changes.</li>
+          <li>Open a commit from Branch, Graph, Outgoing or Incoming to read its diff.</li>
+          <li>Use the file menu or arrow keys to move through the files in that commit.</li>
+        </ul>
+        <a class="more" href="https://github.com/rubenrca/ledge-releases/releases">Read all release notes <svg><use href="#arrow"/></svg></a>
+      </article>
+      <article id="start">
+        <img src="art/glacial-river.webp" loading="lazy" width="2172" height="724" alt="A glacial river splits into turquoise channels through a valley of amber grass.">
+        <div>
+          <h2>Get started with Ledge</h2>
+          <p>Set up your Mac and connect your first repository.</p>
+          <ol>
+            <li><a href="#questions">Install Ledge <small>macOS 26+</small><svg><use href="#arrow"/></svg></a></li>
+            <li><a href="#repositories">Pick a repository <small>Worktrees</small><svg><use href="#arrow"/></svg></a></li>
+            <li><a href="#diffs">Review a change <small>Source Control</small><svg><use href="#arrow"/></svg></a></li>
+            <li><a href="https://github.com/rubenrca/ledge-releases#readme">Read the guide <small>GitHub</small><svg><use href="#arrow"/></svg></a></li>
+          </ol>
+        </div>
+      </article>
+    </section>
   </main>
-  <footer class="wrap">
-    <a href="./"><img src="wordmark.svg" width="98" height="31" alt="Ledge"></a>
-    <a href="https://github.com/rubenrca/ledge-releases/releases">All releases <svg aria-hidden="true"><use href="#external"/></svg></a>
+
+  <footer>
+    <div class="wrap">
+      <section class="closing" aria-labelledby="closing-title">
+        <div>
+          <h2 id="closing-title">Keep Git close to your terminal.</h2>
+          <a class="pill download" href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">Download for macOS <span aria-hidden="true">⤓</span></a>
+          <p>Requires macOS 26 or later and Git.</p>
+        </div>
+        <img src="art/condor.webp" loading="lazy" width="2172" height="724" alt="An Andean condor soars above a rocky ledge in the last light of day.">
+      </section>
+      <nav class="links" aria-label="Footer">
+        <div>
+          <a href="#top"><img src="wordmark.svg" width="79" height="25" alt="Ledge"></a>
+          <p>A native Git panel for macOS that lives at the edge of your screen.</p>
+          <a href="https://github.com/rubenrca/ledge-releases">rubenrca/ledge-releases</a>
+        </div>
+        <div>
+          <h3>Product</h3>
+          <a href="#demo">Demo</a>
+          <a href="#product">Features</a>
+          <a href="#performance">Performance</a>
+          <a href="#questions">Questions</a>
+        </div>
+        <div>
+          <h3>Features</h3>
+          <a href="#diffs">Diffs</a>
+          <a href="#repositories">Repositories</a>
+          <a href="#graph">Graph</a>
+          <a href="#pull-requests">Pull requests</a>
+        </div>
+        <div>
+          <h3>Resources</h3>
+          <a href="#start">Getting started</a>
+          <a href="https://github.com/rubenrca/ledge-releases#readme">Documentation</a>
+          <a href="https://cli.github.com/">GitHub CLI ↗</a>
+          <a href="https://www.superlogical.com/rex">Rex ↗</a>
+        </div>
+        <div>
+          <h3>Releases</h3>
+          <a href="https://github.com/rubenrca/ledge-releases/releases/latest/download/Ledge.dmg">Download</a>
+          <a href="#changelog">Changelog</a>
+          <a href="https://github.com/rubenrca/ledge-releases/releases">All releases ↗</a>
+        </div>
+      </nav>
+      <p class="copyright">© 2026 Ledge</p>
+    </div>
+    <div class="footer-art">
+      <img src="art/fjord.webp" loading="lazy" width="2172" height="724" alt="An orange sunset reflects on a Patagonian fjord beneath snow-covered peaks.">
+      <img class="signature" src="wordmark.svg" width="147" height="46" alt="">
+    </div>
   </footer>
 </body>
 </html>
